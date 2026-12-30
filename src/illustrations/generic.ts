@@ -18,7 +18,7 @@ export function genericScene(guide: Guide, step: Step): Scene {
   if (says(/nappe/) || (says(/débranche/) && has(/nappe/) && !has(/connecteur/))) {
     return scene('Geste : dégager une nappe de son connecteur.', [r(70, 40, 180, 120, 'pcb', 6), r(130, 104, 60, 16, 'white', 3)], [slide([r(140, 58, 40, 50, 'cable', 2)], [0, -34], [212, 100])]);
   }
-  if (says(/débranche|connecteur|câble/)) {
+  if (says(/débranche|connecteur|câble/) && !says(/cache/)) {
     return scene('Geste : tenir le connecteur, pas les fils.', [r(70, 40, 180, 120, 'pcb', 6), r(144, 92, 32, 20, 'hole', 3)], [lift(plug(160, 102), [206, 116])]);
   }
   if (step.screws?.length) {
@@ -29,6 +29,9 @@ export function genericScene(guide: Guide, step: Step): Scene {
   }
   const plate = [r(80, 60, 160, 80, 'white', 10)];
   const under = [r(70, 50, 180, 100, 'dark', 12)];
+  if (says(/retourne/)) {
+    return scene('Geste : retourner la pièce sans tirer sur les câbles.', under, [{ parts: [...plate, r(96, 74, 40, 14, 'metal', 3)], flip: -0.95, origin: [160, 100], t: [0.15, 0.85] }]);
+  }
   if (says(/déclipse|décolle|ouvre|sépare|écarte/) || has(/levier|spatule|médiator|clips/)) {
     const tool = has(/médiator/) ? enter(pick(282, 104), [-46, 0]) : enter(spudger(278, 100), [-42, 0]);
     return scene('Geste : dégager le bord avec l’outil, puis soulever.', under, [lift(plate, [50, 116], [0.42, 0.95]), tool]);
