@@ -1,0 +1,14 @@
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as K from './kit.js'; import { all } from './models/index.js';
+window.screws = () => ({ 'croix-or': K.screwStrip('croix', 90, 'gold').toDataURL('image/webp', 0.86), ...Object.fromEntries(Object.entries({ croix: 90, tri: 120, torx: 60, fente: 180, gamebit: 60 }).map(([h, p]) => [h, K.screwStrip(h, p).toDataURL('image/webp', 0.86)])) });
+window.keys = Object.keys(all);
+window.run = async (key) => { const s = all[key]; Object.assign(K.view, { zoom: s.zoom ?? 1 }, s.tilt === 0 ? { tilt: 0, off: 0 } : { tilt: s.tilt ?? 32, off: s.off ?? 12 });
+  const url = (c, q) => c.toDataURL('image/webp', q); const layers = [];
+  if (s.base) layers.push({ img: url(K.render([s.base]), 0.84) });
+  for (const m of s.moves ?? []) { const c = K.render([m.draw]); layers.push({ img: url(c, 0.84), shadow: m.noShadow ? null : url(K.shadowOf(c), 0.5), back: m.back && url(K.render([m.back]), 0.84), flip: m.flip, d: K.by(m.d ?? [0, 0, 0]) }); }
+  const P = (l) => l?.map(K.at);
+  const keep = (m) => Object.fromEntries(['rot', 'flip', 'fade', 'up', 't'].filter((k) => m[k] !== undefined).map((k) => [k, m[k]]));
+  return { view: s.view, alternate: s.alternate, gold: s.gold, screwsAt: s.screwsAt, moves: (s.moves ?? []).map(keep), layers, screws: s.screws && Object.fromEntries(Object.entries(s.screws).map(([k, v]) => [k, P(v)])), rings: P(s.rings), arrows: (s.moves ?? []).map((m) => m.arrow && K.inFrame(K.at(m.arrow))), froms: (s.moves ?? []).map((m) => m.from && K.by(m.from)), origins: (s.moves ?? []).map((m) => m.origin && K.at(m.origin)) }; };
+window.ready = true;
+</script>

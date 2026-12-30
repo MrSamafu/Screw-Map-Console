@@ -42,6 +42,6 @@ Un APK Android est aussi fabriqué à chaque envoi sur `main` : onglet **Actions
 1. Ajoute un `Guide` dans `src/data/` (le format est décrit dans `src/data/types.ts`) et dans la liste de `src/data/index.ts`.
 2. Ajoute le nombre total de vis dans `tests/guides.test.ts`, recompté à la main depuis la source.
 
-Les schémas animés sont dans `src/illustrations/`, indexés par « idDuGuide/idDeLÉtape ». Ce sont des dessins originaux. On n'y place une vis que si la source donne sa zone, dans son texte ou sur ses photos ; les autres s'affichent à part, avec la mention « place non précisée ». Une étape sans dessin montre seulement le geste.
+Les schémas animés sont dans `src/illustrations/`, indexés par « idDuGuide/idDeLÉtape ». Les images sont des rendus 3D originaux : les modèles sont dans `tools/schemas/models/` et `node tools/schemas/build.js` refabrique `assets/etapes/` et les fichiers `*.gen.ts` (il faut `three` et `playwright` dans `NODE_PATH`, en dehors des dépendances de l'app). On n'y place une vis que si la source donne sa zone, dans son texte ou sur ses photos ; les autres s'affichent à part, avec la mention « place non précisée ». Une étape sans modèle montre seulement le geste, sur un objet neutre.
 
 Chaque étape et chaque longueur de vis doivent venir d'une source citée dans `sources`. Si la source ne donne pas une information, on l'écrit au lieu de la deviner. Les textes sont rédigés pour l'app et aucune photo d'iFixit n'est reprise : leurs guides sont sous licence non commerciale.

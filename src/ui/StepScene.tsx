@@ -1,37 +1,16 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { AccessibilityInfo, Animated, Easing, Image, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import type { ScrewGroup, Step } from '../data/types';
+import { images } from '../illustrations/images.gen';
 import { unplaced } from '../illustrations/index.ts';
-import { H, type Ink, type Move, type Pt, type Scene, type Shape, W } from '../illustrations/shapes.ts';
-import { css, ScrewHead, Txt } from './parts';
+import { H, type Move, type Pt, type Scene, W } from '../illustrations/types.ts';
+import { css, Txt } from './parts';
 import { useTheme } from './theme';
 
-const INK: Record<Ink, string> = {
-  white: '#F6F5F9', black: '#2B2833', dark: '#4A4656', metal: '#B9B6C4', pcb: '#3F7A5E', battery: '#3B5B8C',
-  cable: '#E0A93B', hole: '#17151C', paper: '#E9DFC4', tool: '#2F9E8F', none: 'none',
-};
-const EDGE = '#8B8799';
 const HOT = '#D9480F';
-const SCREW = 26;
-const FONT = Platform.OS === 'ios' ? 'Helvetica' : 'sans-serif';
-
-function Draw({ shapes }: { shapes: Shape[] }) {
-  return shapes.map((s, i) => {
-    switch (s.k) {
-      case 'r': return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.r} fill={INK[s.f]} stroke={EDGE} strokeWidth={1.2} />;
-      case 'c': return <Circle key={i} cx={s.x} cy={s.y} r={s.r} fill={INK[s.f]} stroke={EDGE} strokeWidth={1.2} />;
-      case 'p': return <Path key={i} d={s.d} fill={INK[s.f]} stroke={EDGE} strokeWidth={1.2} strokeLinejoin="round" />;
-      case 'l': return <Path key={i} d={s.d} fill="none" stroke={INK[s.f]} strokeWidth={s.w} strokeLinecap="round" />;
-      case 't': return <Label key={i} s={s} />;
-    }
-  });
-}
-function Label({ s }: { s: Extract<Shape, { k: 't' }> }) {
-  const t = useTheme();
-  // Un texte court est posé sur une pièce sombre, un texte long sur le fond.
-  return <SvgText x={s.x} y={s.y} fontFamily={FONT} fontSize={s.s.length > 2 ? 13 : 11} fontWeight="700" textAnchor="middle" fill={s.s.length > 2 ? t.ink : '#FFFFFF'}>{s.s}</SvgText>;
-}
+/** Plan de travail clair dans les deux thèmes : beaucoup d'appareils sont noirs. */
+const TABLE = '#D5D2DE';
 const Board = ({ children }: { children: ReactNode }) => <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`}>{children}</Svg>;
 
 function Arrow({ from, d, up, reverse }: { from: Pt; d: Pt; up?: boolean; reverse: boolean }) {
@@ -58,46 +37,101 @@ const ramp = (v: Animated.Value, [a, b]: Win, from: number, to: number) =>
 const turn = (v: Animated.Value, [a, b]: Win, deg: number) =>
   v.interpolate({ inputRange: [a, b], outputRange: ['0deg', `${deg}deg`], extrapolate: 'clamp' });
 
+const Pic = ({ name }: { name: string }) => <Image source={images[name]} resizeMode="stretch" fadeDuration={0} style={{ width: '100%', height: '100%' }} />;
+
 function Moving({ m, v, k, win }: { m: Move; v: Animated.Value; k: number; win: Win }) {
-  const [ox, oy] = m.origin ?? [W / 2, H / 2];
   const [a, b] = win;
+  const mid = (a + b) / 2;
+  const [ox, oy] = m.origin ?? [W / 2, H / 2];
+  const [fx, fy] = m.from ?? [0, 0];
+  const [dx, dy] = m.d ?? [0, 0];
+  const origin = { transformOrigin: [ox * k, oy * k, 0] };
+  const fade = m.fade ? ramp(v, [a + (b - a) * 0.65, b], 1, 0.1) : 1;
+  const path = [{ translateX: ramp(v, win, fx * k, dx * k) }, { translateY: ramp(v, win, fy * k, dy * k) }];
+  // L'ombre reste sur le plan de travail quand la pièce monte, et la suit quand elle glisse.
+  const q = m.up ? 0.12 : 1;
+  const flat = !!m.flip || (!m.d && !m.from && !m.rot);
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[StyleSheet.absoluteFill, {
-        transformOrigin: [ox * k, oy * k, 0],
-        opacity: m.fade ? ramp(v, [a + (b - a) * 0.6, b], 1, 0.12) : 1,
-        transform: [
-          { translateX: ramp(v, win, 0, (m.d?.[0] ?? 0) * k) }, { translateY: ramp(v, win, 0, (m.d?.[1] ?? 0) * k) },
-          { rotate: turn(v, win, m.rot ?? 0) }, { scaleX: ramp(v, win, 1, m.flip ?? m.scale ?? 1) }, { scaleY: ramp(v, win, 1, m.scale ?? 1) },
-        ],
-      }]}>
-      <Board><Draw shapes={m.parts} /></Board>
-    </Animated.View>
+    <>
+      {m.shadow && !flat && (
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, origin, {
+            opacity: m.from ? 0.3 : v.interpolate({ inputRange: [a, a + (b - a) * 0.3, a + (b - a) * 0.65, b], outputRange: [0, 0.4, 0.34, m.fade ? 0.04 : 0.34], extrapolate: 'clamp' }),
+            transform: [
+              { translateX: ramp(v, win, (fx + 2) * k, (dx * q + (m.up ? 7 : 3)) * k) }, { translateY: ramp(v, win, (fy + 3) * k, (dy * q + (m.up ? 9 : 4)) * k) },
+              { rotate: turn(v, win, m.rot ?? 0) },
+            ],
+          }]}>
+          <Pic name={m.shadow} />
+        </Animated.View>
+      )}
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, origin, {
+          opacity: m.back ? v.interpolate({ inputRange: [mid, mid + 0.001], outputRange: [1, 0], extrapolate: 'clamp' }) : fade,
+          transform: [...path, { rotate: turn(v, win, m.rot ?? 0) }, { scaleX: ramp(v, win, 1, m.flip ?? 1) }],
+        }]}>
+        <Pic name={m.img} />
+      </Animated.View>
+      {m.back && (
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, origin, {
+            opacity: v.interpolate({ inputRange: [mid, mid + 0.001], outputRange: [0, 1], extrapolate: 'clamp' }),
+            transform: [{ scaleX: ramp(v, win, -1, 1) }],
+          }]}>
+          <Pic name={m.back} />
+        </Animated.View>
+      )}
+    </>
   );
 }
 
-/** Une vis vue de dessus : elle tourne, monte et s'efface. */
-function Screw({ s, v, win }: { s: ScrewGroup; v: Animated.Value; win: Win }) {
-  const t = useTheme();
-  const [a, b] = win;
+/** Cadre d'une vis, en unités du schéma. Sa tête est centrée en (12, 14) dans une bande de 8 images. */
+const FRAME = { w: 24, h: 44, x: 12, y: 14, n: 8 };
+const PERIOD: Record<ScrewGroup['head'], number> = { croix: 90, tri: 120, torx: 60, fente: 180, gamebit: 60 };
+
+/** Une vis filetée : elle tourne, sort de son trou, puis s'efface. « spin » donne les crans de rotation. */
+function Bolt({ name, k, spin, rise, opacity }: { name: string; k: number; spin: Animated.AnimatedInterpolation<number>; rise?: Animated.AnimatedInterpolation<number>; opacity?: Animated.AnimatedInterpolation<number> }) {
   return (
-    <Animated.View
-      style={{
-        opacity: ramp(v, [a + (b - a) * 0.6, b], 1, 0),
-        transform: [
-          { translateY: ramp(v, [a + (b - a) * 0.4, b], 0, -16) },
-          { rotate: turn(v, win, -540) },
-          { scale: ramp(v, win, 1, 1.3) },
-        ],
-      }}>
-      <View style={{ borderRadius: SCREW, backgroundColor: t.card }}><ScrewHead head={s.head} size={SCREW} filled /></View>
+    <Animated.View style={{ width: FRAME.w * k, height: FRAME.h * k, overflow: 'hidden', opacity, transform: rise ? [{ translateY: rise }] : [] }}>
+      <Animated.View style={{ width: FRAME.w * FRAME.n * k, height: FRAME.h * k, transform: [{ translateX: spin }] }}>
+        <Pic name={name} />
+      </Animated.View>
     </Animated.View>
+  );
+}
+/** Passe d'une image de la bande à la suivante, sans fondu. */
+const steps = (v: Animated.Value, win: Win, count: number, k: number) => {
+  const input: number[] = [], output: number[] = [];
+  const [a, b] = win;
+  for (let i = 0; i < count; i++) {
+    const x = -(i % FRAME.n) * FRAME.w * k;
+    input.push(a + ((b - a) * i) / count, a + ((b - a) * (i + 1)) / count - 1e-6);
+    output.push(x, x);
+  }
+  return v.interpolate({ inputRange: input, outputRange: output, extrapolate: 'clamp' });
+};
+
+/** Seules les cruciformes existent en doré. */
+const bolt = (s: ScrewGroup, gold?: boolean) => `vis-${s.head}${gold && s.head === 'croix' ? '-or' : ''}`;
+
+function Screw({ s, v, win, k, gold }: { s: ScrewGroup; v: Animated.Value; win: Win; k: number; gold?: boolean }) {
+  const [a, b] = win;
+  const out: Win = [a, a + (b - a) * 0.8];
+  return (
+    // La tige reste cachée sous le bord du trou tant que la vis n'est pas sortie.
+    <View style={{ position: 'absolute', left: 0, top: -30 * k, width: FRAME.w * k, height: (30 + FRAME.y + 7) * k, overflow: 'hidden' }}>
+      <View style={{ marginTop: 30 * k }}>
+        <Bolt name={bolt(s, gold)} k={k} spin={steps(v, win, 32, k)} rise={ramp(v, out, 0, -28 * k)} opacity={ramp(v, [a + (b - a) * 0.8, b], 1, 0)} />
+      </View>
+    </View>
   );
 }
 
 const Tag = ({ id }: { id: string }) => (
-  <View style={{ position: 'absolute', right: -9, top: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: HOT, alignItems: 'center', justifyContent: 'center' }}>
+  <View style={{ position: 'absolute', right: -7, top: -7, width: 18, height: 18, borderRadius: 9, backgroundColor: HOT, alignItems: 'center', justifyContent: 'center' }}>
     <Txt size={11} bold style={{ color: '#FFFFFF', lineHeight: 14 }}>{id}</Txt>
   </View>
 );
@@ -153,20 +187,20 @@ export function StepScene({ scene, step, reverse }: Props) {
     <View style={[css.card, { backgroundColor: t.card, padding: 12, gap: 10 }]}>
       <View
         accessible accessibilityRole="image"
-        accessibilityLabel={`Schéma animé. ${scene.view} ${reverse ? step.back : step.text}`}
+        accessibilityLabel={`Image animée. ${scene.view} ${reverse ? step.back : step.text}`}
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
-        style={{ width: '100%', aspectRatio: W / H, borderRadius: 12, overflow: 'hidden', backgroundColor: t.tray }}>
+        style={{ width: '100%', aspectRatio: W / H, borderRadius: 12, overflow: 'hidden', backgroundColor: TABLE }}>
         {w > 0 && (
           <>
-            <Board><Draw shapes={scene.base} /></Board>
+            <Pic name={scene.img} />
             {moves.map((m, i) => <Moving key={i} m={m} v={v} k={k} win={moveWin(m)} />)}
             {groups.flatMap((s) => (scene.screws?.[s.id] ?? []).map(([x, y], i) => {
               const win = scene.alternate ? ([0, 1] as Win) : nextWin();
               return (
-                <View key={`${s.id}${i}`} pointerEvents="none" style={{ position: 'absolute', left: x * k - SCREW / 2, top: y * k - SCREW / 2, width: SCREW, height: SCREW, borderRadius: SCREW / 2, borderWidth: 2, borderStyle: 'dashed', borderColor: HOT }}>
-                  <View style={{ margin: -2 }}>
-                    {scene.alternate ? <Alternate s={s} v={v} i={i} /> : <Screw s={s} v={v} win={win} />}
-                  </View>
+                <View key={`${s.id}${i}`} pointerEvents="none" style={{ position: 'absolute', left: (x - FRAME.x) * k, top: (y - FRAME.y) * k, width: FRAME.w * k, height: (FRAME.y + 12) * k }}>
+                  <View style={{ position: 'absolute', left: (FRAME.x - 5.5) * k, top: (FRAME.y - 4.6) * k, width: 11 * k, height: 9.4 * k, borderRadius: 6 * k, backgroundColor: '#08080A' }} />
+                  {scene.alternate ? <Alternate s={s} v={v} i={i} k={k} gold={scene.gold} /> : <Screw s={s} v={v} win={win} k={k} gold={scene.gold} />}
+                  <View style={{ position: 'absolute', left: (FRAME.x - 12) * k, top: (FRAME.y - 11.5) * k, width: 24 * k, height: 23 * k, borderRadius: 12 * k, borderWidth: 2, borderColor: HOT }} />
                   <Tag id={s.id} />
                 </View>
               );
@@ -185,7 +219,7 @@ export function StepScene({ scene, step, reverse }: Props) {
           <Txt size={14} bold>{scene.generic ? 'Vis de cette étape' : many ? 'Place de ces vis non précisée' : 'Place de cette vis non précisée'}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
             {lost.flatMap(({ s, n }) => Array.from({ length: n }, (_, i) => (
-              <View key={`${s.id}${i}`} style={{ width: SCREW, height: SCREW }}><Screw s={s} v={v} win={nextWin()} /><Tag id={s.id} /></View>
+              <Loose key={`${s.id}${i}`} s={s} v={v} win={nextWin()} />
             )))}
           </View>
           {scene.generic
@@ -194,7 +228,7 @@ export function StepScene({ scene, step, reverse }: Props) {
         </View>
       )}
       <View style={[css.row, { alignItems: 'flex-start' }]}>
-        <Txt size={14} color="soft" style={css.fill}>{`${scene.view} ${scene.generic ? 'Ce dessin ne montre pas ton appareil.' : 'Schéma simplifié : formes et emplacements approximatifs.'}${moves.some((m) => m.up) ? (reverse ? ' Flèche avec un rond : repose la pièce.' : ' Flèche avec un rond : soulève la pièce vers toi.') : ''}`}</Txt>
+        <Txt size={14} color="soft" style={css.fill}>{`${scene.view} ${scene.generic ? 'Cette image ne montre pas ton appareil.' : 'Image de synthèse simplifiée : formes et emplacements approximatifs.'}${moves.some((m) => m.up) ? (reverse ? ' Flèche avec un rond : repose la pièce.' : ' Flèche avec un rond : soulève la pièce vers toi.') : ''}`}</Txt>
         <Pressable accessibilityRole="button" onPress={() => setPlaying((x) => !x)} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}>
           <Txt size={15} bold color="main">{playing ? 'Pause' : 'Animer'}</Txt>
         </Pressable>
@@ -209,14 +243,31 @@ export function StepScene({ scene, step, reverse }: Props) {
 }
 
 /** Deux vis desserrées d'un demi-tour chacune, à tour de rôle. */
-function Alternate({ s, v, i }: { s: ScrewGroup; v: Animated.Value; i: number }) {
-  const t = useTheme();
-  const off = (i % 2) * 0.125;
-  const input = [0, 1, 2, 3].flatMap((n) => [n * 0.25 + off, n * 0.25 + off + 0.12]);
-  const output = [0, 1, 2, 3].flatMap((n) => [`${-180 * n}deg`, `${-180 * (n + 1)}deg`]);
+function Alternate({ s, v, i, k, gold }: { s: ScrewGroup; v: Animated.Value; i: number; k: number; gold?: boolean }) {
+  const perHalf = Math.round((180 / PERIOD[s.head]) * FRAME.n);
+  const input: number[] = [], output: number[] = [];
+  for (let n = 0; n < 4; n++) {
+    const a = n * 0.25 + (i % 2) * 0.125;
+    for (let j = 0; j < perHalf; j++) {
+      const x = -(j % FRAME.n) * FRAME.w * k;
+      input.push(a + (0.12 * j) / perHalf, a + (0.12 * (j + 1)) / perHalf - 1e-6);
+      output.push(x, x);
+    }
+  }
   return (
-    <Animated.View style={{ transform: [{ rotate: v.interpolate({ inputRange: input, outputRange: output, extrapolate: 'clamp' }) }] }}>
-      <View style={{ borderRadius: SCREW, backgroundColor: t.card }}><ScrewHead head={s.head} size={SCREW} filled /></View>
-    </Animated.View>
+    <View style={{ height: (FRAME.y + 7) * k, overflow: 'hidden' }}>
+      <Bolt name={bolt(s, gold)} k={k} spin={v.interpolate({ inputRange: input, outputRange: output, extrapolate: 'clamp' })} />
+    </View>
+  );
+}
+
+/** Une vis dont la place n'est pas connue, montrée entière. */
+function Loose({ s, v, win }: { s: ScrewGroup; v: Animated.Value; win: Win }) {
+  const k = 1.5;
+  return (
+    <View style={{ width: FRAME.w * k, height: FRAME.h * k }}>
+      <Bolt name={bolt(s)} k={k} spin={steps(v, win, 32, k)} rise={ramp(v, win, 0, -6)} />
+      <Tag id={s.id} />
+    </View>
   );
 }
