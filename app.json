@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Screw Map Console",
+    "slug": "screw-map-console",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mrsamafu.screwmapconsole"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#4B3FA7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.mrsamafu.screwmapconsole",
+      "versionCode": 1
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Screw Map Console utilise l'appareil photo pour repérer la place de chaque vis.",
+          "photosPermission": "Screw Map Console utilise ta galerie pour repérer la place de chaque vis.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "scheme": "screwmapconsole",
+    "backgroundColor": "#E6E4EB"
+  }
+}
