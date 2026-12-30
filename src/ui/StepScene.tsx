@@ -190,7 +190,7 @@ export function StepScene({ scene, step, reverse }: Props) {
           </View>
           {scene.generic
             ? lost.map(({ s }) => <Txt key={s.id} size={14} color="soft">{`${s.id} : ${s.where}`}</Txt>)
-            : <Txt size={14} color="soft">{`Le texte de la source ne dit pas où ${many ? 'elles se trouvent. Repère-les sur l’appareil et marque-les' : 'elle se trouve. Repère-la sur l’appareil et marque-la'} sur ta photo.`}</Txt>}
+            : <Txt size={14} color="soft">{`La source ne dit pas où ${many ? 'elles se trouvent. Repère-les sur l’appareil et marque-les' : 'elle se trouve. Repère-la sur l’appareil et marque-la'} sur ta photo.`}</Txt>}
         </View>
       )}
       <View style={[css.row, { alignItems: 'flex-start' }]}>

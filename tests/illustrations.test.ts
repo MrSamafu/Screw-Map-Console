@@ -19,7 +19,7 @@ for (const [key, scene] of Object.entries(scenes)) {
     for (const [id, at] of Object.entries(scene.screws ?? {})) {
       const group = step.screws?.find((s) => s.id === id);
       assert.ok(group, `case ${id} absente de l’étape`);
-      assert.ok(at.length <= group.n, `trop de vis ${id} dessinées`);
+      assert.equal(at.length, group.n, `nombre de vis ${id} dessinées`);
     }
     const points = [...Object.values(scene.screws ?? {}).flat(), ...(scene.rings ?? []), ...(scene.moves ?? []).flatMap((m) => (m.arrow ? [m.arrow] : []))];
     for (const [x, y] of points) assert.ok(x >= 0 && x <= W && y >= 0 && y <= H, `point hors du dessin : ${x}, ${y}`);

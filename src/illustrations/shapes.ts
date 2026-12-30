@@ -41,7 +41,7 @@ export type Scene = {
   /** Endroits où appuyer, pincer ou faire levier. */
   rings?: Pt[];
   /**
-   * Vis dont la source donne la zone. Celles qui manquent par rapport au guide
+   * Vis dont la source donne la zone, dans son texte ou sur ses photos. Celles qui manquent par rapport au guide
    * s'affichent à part, avec la mention « place non précisée » : ne jamais deviner.
    */
   screws?: Record<string, Pt[]>;
