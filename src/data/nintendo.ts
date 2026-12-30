@@ -6,7 +6,7 @@ const JIS = 'JIS 00';
 export const switchGuide: Guide = {
   id: 'switch',
   name: 'Nintendo Switch',
-  kind: 'console',
+  kind: 'portable',
   maker: 'Nintendo',
   model: 'Modèles HAC-001 (2017) et HAC-001(-01) (2019), référence écrite au dos. Pas la Switch Lite, OLED ou Switch 2.',
   level: 'Moyen',

@@ -13,7 +13,13 @@ Android d'abord, iPhone ensuite, avec le même code (Expo / React Native, TypeSc
 
 ## Appareils
 
-PlayStation 5, PlayStation 4, Nintendo Switch, Xbox Series X, Xbox Series S, DualSense, Joy-Con gauche, manette Xbox Series (modèle 1914).
+64 guides :
+
+- **Consoles de salon** : Xbox Series X, Xbox Series S, Xbox One X, Xbox One S, Xbox One, Xbox 360 S, Xbox 360, Xbox (première), Wii U, Wii, GameCube, Nintendo 64, Super Nintendo, NES, Dreamcast, Saturn, Mega Drive, PlayStation 5, PlayStation 5 Pro, PlayStation 5 Slim, PlayStation 4, PlayStation 4 Pro, PlayStation 4 Slim, PlayStation 3 Super Slim, PlayStation 3 Slim, PlayStation 3, PlayStation 2 Slim, PlayStation 2, PlayStation.
+- **Consoles portables** : ROG Ally, Nintendo Switch 2, Nintendo Switch, Nintendo Switch OLED, Nintendo Switch Lite, New Nintendo 3DS XL, Nintendo 3DS, Nintendo DS Lite, Game Boy Advance SP, Game Boy Advance, Game Boy Color, Game Boy Pocket, Game Boy, PS Vita Slim, PS Vita, PSP 3000, Steam Deck OLED, Steam Deck LCD.
+- **Manettes** : Manette Xbox Series, Manette Xbox One, Manette Xbox 360, Joy-Con gauche, Joy-Con 2 gauche, Joy-Con droit, Manette Switch Pro, Wii U GamePad, Télécommande Wii, Manette GameCube, Manette Nintendo 64, Manette Super Nintendo, DualSense (PS5), DualShock 4 (deuxième version), DualShock 4 (première version), DualShock 3 (PS3), DualShock 2 (PS2).
+
+Certains guides s’arrêtent avant le démontage complet, quand la source s’arrête là ou que la suite est risquée. C’est écrit au début du guide.
 
 ## Lancer l'app
 

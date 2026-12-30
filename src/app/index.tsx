@@ -17,17 +17,23 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const { all, saveFailed } = useStore();
   const [q, setQ] = useState('');
-  const found = guides.filter((g) => plain(`${g.name} ${g.maker} ${g.kind} ${g.model}`).includes(plain(q.trim())));
+  const [maker, setMaker] = useState<Guide['maker'] | null>(null);
+  const found = guides.filter((g) => (!maker || g.maker === maker) && plain(`${g.name} ${g.maker} ${g.kind} ${g.model}`).includes(plain(q.trim())));
+  const makers = [...new Set(guides.map((g) => g.maker))];
+  const active = (g: Guide) => !!all[g.id] && all[g.id].phase !== 'fini';
+  const rest = found.filter((g) => !active(g));
   const groups: [string, Guide[]][] = [
-    ['Consoles', found.filter((g) => g.kind === 'console')],
-    ['Manettes', found.filter((g) => g.kind === 'manette')],
+    ['En cours', found.filter(active)],
+    ['Consoles de salon', rest.filter((g) => g.kind === 'console')],
+    ['Consoles portables', rest.filter((g) => g.kind === 'portable')],
+    ['Manettes', rest.filter((g) => g.kind === 'manette')],
   ];
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[css.page, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32 }]}>
       <View style={{ gap: 6 }}>
-        <Txt size={34} bold heading>Que veux-tu ouvrir ?</Txt>
+        <Txt size={34} bold heading>Que veux-tu ouvrir ?</Txt>
         <Txt color="soft">Démonte, nettoie et remonte. Chaque vis garde sa place.</Txt>
       </View>
       {saveFailed && <Txt color="onWarn" bold>Ta progression ne s’enregistre pas. Vérifie l’espace libre du téléphone.</Txt>}
@@ -36,6 +42,18 @@ export default function Home() {
         accessibilityLabel="Chercher un appareil" autoCorrect={false}
         style={{ backgroundColor: t.card, color: t.ink, borderRadius: 14, minHeight: 52, paddingHorizontal: 16, fontSize: 17 }}
       />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {[null, ...makers].map((m) => {
+          const on = m === maker;
+          return (
+            <Pressable
+              key={m ?? 'tout'} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setMaker(m)}
+              style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: on ? t.main : t.tray }}>
+              <Txt size={15} bold color={on ? 'onMain' : 'ink'}>{m ?? 'Tout'}</Txt>
+            </Pressable>
+          );
+        })}
+      </View>
       {groups.map(([title, list]) => list.length > 0 && (
         <View key={title} style={{ gap: 10 }}>
           <Txt size={20} bold heading>{title}</Txt>

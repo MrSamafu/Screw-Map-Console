@@ -63,7 +63,7 @@ export function PhotoCard({ photo, screws, editable, onAdd, onRemove, onMarks }:
                 <Pressable
                   key={s.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setGroup(s.id)}
                   style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', backgroundColor: on ? t.main : t.tray }}>
-                  <Txt size={15} bold color={on ? 'onMain' : 'ink'}>{`${s.id}, ${mm(s.mm)}  ${photo.marks.filter((m) => m.g === s.id).length}/${s.n}`}</Txt>
+                  <Txt size={15} bold color={on ? 'onMain' : 'ink'}>{`${s.id}${s.mm === undefined ? '' : `, ${mm(s.mm)}`}  ${photo.marks.filter((m) => m.g === s.id).length}/${s.n}`}</Txt>
                 </Pressable>
               );
             })}

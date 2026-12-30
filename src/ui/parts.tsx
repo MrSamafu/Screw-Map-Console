@@ -57,6 +57,7 @@ export const DP_PER_MM = 160 / 25.4;
 
 export function ScrewSide({ s, scale = 1 }: { s: ScrewGroup; scale?: number }) {
   const t = useTheme();
+  if (s.mm === undefined) return null;
   const len = s.mm * DP_PER_MM * scale;
   const headH = 24 * scale;
   const headW = Math.min(8 * scale, len * 0.5);
@@ -86,7 +87,7 @@ export function ScrewHead({ head, size = 44, filled }: { head: ScrewGroup['head'
       <View style={{ width: size * 0.11, height: half ? size * 0.32 : size * 0.52, marginTop: half ? size * 0.2 : 0, backgroundColor: slot, borderRadius: 2 }} />
     </View>
   );
-  const arms = head === 'croix' ? [arm(0), arm(90)] : head === 'fente' ? [arm(90)] : head === 'torx' ? [arm(0), arm(60), arm(120)] : [arm(0, true), arm(120, true), arm(240, true)];
+  const arms = head === 'gamebit' ? [<View key="g" style={{ width: size * 0.42, height: size * 0.42, borderRadius: size * 0.12, transform: [{ rotate: '45deg' }], borderWidth: 3, borderColor: slot }} />] : head === 'croix' ? [arm(0), arm(90)] : head === 'fente' ? [arm(90)] : head === 'torx' ? [arm(0), arm(60), arm(120)] : [arm(0, true), arm(120, true), arm(240, true)];
   return (
     <View
       style={{
@@ -101,13 +102,13 @@ export function ScrewHead({ head, size = 44, filled }: { head: ScrewGroup['head'
 /** Toutes les vis d'un appareil, côte à côte et à la même échelle. */
 export function ScrewStrip({ g }: { g: Guide }) {
   const t = useTheme();
-  const all = screwsOf(g).flatMap((s) => Array.from({ length: s.n }, () => s.mm)).sort((a, b) => b - a);
+  const all = screwsOf(g).flatMap((s) => Array.from({ length: s.n }, () => s.mm ?? 0)).sort((a, b) => b - a);
   return (
     <View importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 3, maxHeight: 40, overflow: 'hidden' }}>
       {all.map((v, i) => (
         <View key={i} style={{ alignItems: 'center' }}>
           <View style={{ width: 5, height: 3, backgroundColor: t.steelDark, borderTopLeftRadius: 2, borderTopRightRadius: 2 }} />
-          <View style={{ width: 2.5, height: 2 + v * 0.65, backgroundColor: t.steel }} />
+          <View style={{ width: 2.5, height: v ? 2 + v * 0.65 : 5, backgroundColor: t.steel }} />
         </View>
       ))}
     </View>

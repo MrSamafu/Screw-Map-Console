@@ -11,7 +11,7 @@ type Props = { s: ScrewGroup; p: Progress; onToggle: (i: number) => void; onAll:
 export function ScrewCard({ s, p, onToggle, onAll }: Props) {
   const t = useTheme();
   const [w, setW] = useState(Infinity);
-  const full = s.mm * DP_PER_MM;
+  const full = (s.mm ?? 0) * DP_PER_MM;
   const fits = full <= w;
   const putBack = p.phase === 'remontage';
   const state = flags(putBack ? p.back : p.out, s);
@@ -28,7 +28,7 @@ export function ScrewCard({ s, p, onToggle, onAll }: Props) {
       </View>
       <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ gap: 4 }}>
         <ScrewSide s={s} scale={fits ? 1 : w / full} />
-        <Txt size={14} color="soft">{fits ? 'Environ à taille réelle : pose ta vis dessus pour comparer.' : 'Dessin réduit : cette vis est plus longue que l’écran.'}</Txt>
+        <Txt size={14} color="soft">{s.mm === undefined ? 'La source ne donne pas la longueur. Mesure une vis et écris-la dans ta note.' : fits ? 'Environ à taille réelle : pose ta vis dessus pour comparer.' : 'Dessin réduit : cette vis est plus longue que l’écran.'}</Txt>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {state.map((on, i) => {
