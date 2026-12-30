@@ -4,11 +4,13 @@ import { useEffect, useRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { guideById, screwCount, screwsOf } from '../../data/index.ts';
+import { sceneOf } from '../../illustrations/index.ts';
 import { backward, count, forward, missing, type Progress, ratio, setAll, stepAt, toggle } from '../../lib/progress';
 import { useStore } from '../../lib/store';
 import { Btn, Case, css, Notice, Txt } from '../../ui/parts';
 import { PhotoCard } from '../../ui/PhotoCard';
 import { ScrewCard } from '../../ui/ScrewCard';
+import { StepScene } from '../../ui/StepScene';
 import { mm, useTheme } from '../../ui/theme';
 
 export default function GuideScreen() {
@@ -25,6 +27,7 @@ export default function GuideScreen() {
 
   const set = (fn: (p: Progress) => Progress) => update(g.id, (cur) => fn(cur ?? p));
   const step = stepAt(g, p);
+  const scene = step && sceneOf(g, step);
   const screws = step?.screws ?? [];
   // Au remontage, la première phrase de la consigne sert de titre.
   const [first, ...others] = (step?.back ?? '').split(/(?<=\.) /);
@@ -71,6 +74,7 @@ export default function GuideScreen() {
               {(putBack ? rest : step.text) !== '' && <Txt size={18}>{putBack ? rest : step.text}</Txt>}
               {putBack && <Txt size={15} color="soft">{`Tu refais à l’envers : ${step.title.charAt(0).toLowerCase()}${step.title.slice(1)}.`}</Txt>}
             </View>
+            {scene && <StepScene key={`${p.phase}/${step.id}`} scene={scene} step={step} reverse={putBack} />}
             {step.warn && !putBack && <Notice>{step.warn}</Notice>}
             {putBack && photoCard}
             {screws.map((s) => (
