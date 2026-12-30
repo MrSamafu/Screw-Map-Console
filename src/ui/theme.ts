@@ -14,5 +14,5 @@ const dark: typeof light = {
 export type Theme = typeof light;
 export const useTheme = (): Theme => (useColorScheme() === 'dark' ? dark : light);
 
-export const mm = (v: number) => `${String(v).replace('.', ',')} mm`;
+export const mm = (v?: number) => (v === undefined ? 'longueur inconnue' : `${String(v).replace('.', ',')} mm`);
 export const nVis = (n: number) => `${n} vis`;

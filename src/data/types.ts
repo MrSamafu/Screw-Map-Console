@@ -2,9 +2,9 @@
 export type ScrewGroup = {
   id: string;
   n: number;
-  /** Longueur en mm, telle que donnée par la source. */
-  mm: number;
-  head: 'croix' | 'tri' | 'torx' | 'fente';
+  /** Longueur en mm. Absente quand la source ne la donne pas. */
+  mm?: number;
+  head: 'croix' | 'tri' | 'torx' | 'fente' | 'gamebit';
   driver: string;
   where: string;
 };
@@ -25,8 +25,8 @@ export type CleanTask = { id: string; title: string; text: string };
 export type Guide = {
   id: string;
   name: string;
-  kind: 'console' | 'manette';
-  maker: 'Sony' | 'Nintendo' | 'Microsoft';
+  kind: 'console' | 'portable' | 'manette';
+  maker: 'Sony' | 'Nintendo' | 'Microsoft' | 'Sega' | 'Valve' | 'Asus';
   /** Versions couvertes et moyen de vérifier la sienne. */
   model: string;
   level: 'Facile' | 'Moyen' | 'Avancé';
